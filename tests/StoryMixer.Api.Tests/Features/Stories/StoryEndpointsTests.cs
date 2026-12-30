@@ -108,6 +108,19 @@ public class StoryEndpointsTests(StoryMixerApiFactory factory) : IClassFixture<S
     }
 
     [Fact]
+    public async Task CreateStory_WithMinimumCreatedAt_StoresNow()
+    {
+        var token = await SignInNewUserAsync();
+        var before = DateTimeOffset.UtcNow.AddSeconds(-5);
+
+        var story = await (await SendAsync(HttpMethod.Post, "/stories", token, NewStoryRequest(DateTimeOffset.MinValue)))
+            .Content.ReadFromJsonAsync<StoryResponse>();
+
+        Assert.InRange(story!.CreatedAt, before, DateTimeOffset.UtcNow);
+        Assert.InRange((await ListAsync(token)).Single().CreatedAt, before, DateTimeOffset.UtcNow);
+    }
+
+    [Fact]
     public async Task CreateStory_WithoutToken_ReturnsUnauthorized()
     {
         var response = await SendAsync(HttpMethod.Post, "/stories", null, NewStoryRequest());
@@ -127,6 +140,10 @@ public class StoryEndpointsTests(StoryMixerApiFactory factory) : IClassFixture<S
             valid with { Result = new string('x', 10_001) },
             valid with { Answers = Enumerable.Range(0, 31).ToDictionary(index => $"input{index}", _ => "word") },
             valid with { Answers = new Dictionary<string, string> { ["noun1"] = new string('x', 101) } },
+            valid with { Answers = new Dictionary<string, string> { ["noun1"] = null! } },
+            valid with { Title = "A\0Moment" },
+            valid with { Answers = new Dictionary<string, string> { ["noun\0"] = "dog" } },
+            valid with { Answers = new Dictionary<string, string> { ["noun1"] = "do\0g" } },
         };
     }
 
