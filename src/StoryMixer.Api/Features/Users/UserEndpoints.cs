@@ -1,9 +1,9 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.JsonWebTokens;
 using StoryMixer.Api.Data;
 using StoryMixer.Api.Entities;
+using StoryMixer.Api.Features.Auth;
 
 namespace StoryMixer.Api.Features.Users;
 
@@ -45,7 +45,7 @@ public static class UserEndpoints
 
     private static async Task<IResult> GetCurrentUser(ClaimsPrincipal principal, AppDbContext db)
     {
-        if (!Guid.TryParse(principal.FindFirstValue(JwtRegisteredClaimNames.Sub), out var userId))
+        if (!principal.TryGetUserId(out var userId))
         {
             return Results.Unauthorized();
         }

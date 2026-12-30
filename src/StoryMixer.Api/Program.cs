@@ -6,6 +6,7 @@ using StoryMixer.Api.Data;
 using StoryMixer.Api.Entities;
 using StoryMixer.Api.Features.Auth;
 using StoryMixer.Api.Features.Health;
+using StoryMixer.Api.Features.Stories;
 using StoryMixer.Api.Features.Users;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -79,5 +80,6 @@ app.UseAuthorization();
 app.MapHealthEndpoints();
 app.MapAuthEndpoints();
 app.MapUserEndpoints();
+app.MapStoryEndpoints();
 
 await app.RunAsync();
