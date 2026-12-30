@@ -73,6 +73,11 @@ namespace StoryMixer.Api.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("Answers")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("answers");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -83,15 +88,22 @@ namespace StoryMixer.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("image_key");
 
-                    b.PrimitiveCollection<string[]>("Inputs")
-                        .IsRequired()
-                        .HasColumnType("text[]")
-                        .HasColumnName("inputs");
-
                     b.Property<string>("Result")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("result");
+
+                    b.Property<string>("TemplateId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("template_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
@@ -100,8 +112,9 @@ namespace StoryMixer.Api.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_stories");
 
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_stories_user_id");
+                    b.HasIndex("UserId", "CreatedAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_stories_user_id_created_at");
 
                     b.ToTable("stories", (string)null);
                 });

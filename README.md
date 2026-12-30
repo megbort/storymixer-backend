@@ -24,6 +24,7 @@ src/
     Features/
       Auth/                 # POST /auth/login, /auth/refresh, /auth/logout
       Health/               # GET /health/db
+      Stories/              # POST/GET/DELETE /stories, GET/DELETE /stories/{id}
       Users/                # POST /users (sign up), GET /users/me
 tests/
   StoryMixer.Api.Tests/     # xUnit tests, mirrors Features/ layout
@@ -66,8 +67,10 @@ erDiagram
     stories {
         uuid id PK
         uuid user_id FK "not null"
-        text result "not null"
-        text[] inputs "not null"
+        varchar(50) template_id "not null, frontend story template"
+        varchar(200) title "not null"
+        text result "not null, finished story text"
+        jsonb answers "not null, inputId -> answer"
         text image_key "R2 object key, nullable"
         timestamptz created_at "not null"
     }
