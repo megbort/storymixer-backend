@@ -40,7 +40,9 @@ public static class StoryEndpoints
         }
 
         var now = timeProvider.GetUtcNow();
-        var createdAt = request.CreatedAt is { } requested && requested < now ? requested.ToUniversalTime() : now;
+        var createdAt = request.CreatedAt is { } requested && requested > DateTimeOffset.UnixEpoch && requested < now
+            ? requested.ToUniversalTime()
+            : now;
         var story = new Story
         {
             Id = request.Id,
@@ -61,8 +63,10 @@ public static class StoryEndpoints
             when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
             // A concurrent request with the same id won the insert.
-            var winner = await db.Stories.AsNoTracking().SingleAsync(saved => saved.Id == request.Id);
-            return ExistingStoryResult(winner, userId);
+            var winner = await db.Stories.AsNoTracking().SingleOrDefaultAsync(saved => saved.Id == request.Id);
+            return winner is null
+                ? Results.Conflict(new { error = "A story with this id was just changed. Please try again." })
+                : ExistingStoryResult(winner, userId);
         }
 
         return Results.Created($"/stories/{story.Id}", StoryResponse.From(story));
